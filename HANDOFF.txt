@@ -56,6 +56,8 @@ The ai.gershon.ai PRODUCT (not in this repo):
 
 3. RECENTLY DONE  [DONE]
 ----------------------------------------------------------------
+  ✅ 2026-11-30 nightly hub v1.5.6: Expenses tile now https://expenses.gershon.ai (was expenses.gershoncrm.com; both live). Other tiles left (no live .gershon.ai host).
+  ❌ v1.5.6 merged, not live - needs a Cloudflare Pages zip upload (direct-upload project gershon-ai).
   ✅ 2026-11-19 nightly hub v1.5.3: gershonCRM.com -> gershoncrm.com in hrefs/labels (internal, apps). platforms/index.html NOT done (embeds a ~15KB base64 PNG logo the MCP connector cannot re-send): needs real git - same sed, plus label crm.gershonCRM.com -> crm.gershon.ai.
   ❌ v1.5.3 NEEDS A CLOUDFLARE PAGES UPLOAD (direct-upload project gershon-ai, merges do not deploy).
   ✅ 2026-11-20 nightly hub v1.5.4: platforms/index.html logo now /assets/gershon-ai-logo.png (base64 removed, file small + editable); labels lower-case gershoncrm.com; crm.gershonCRM.com -> crm.gershon.ai; internal + apps load logo from /assets (no more fetch of /platforms/). Merged, NOT live until Pages zip upload (v1.5.3+v1.5.4 pending).
