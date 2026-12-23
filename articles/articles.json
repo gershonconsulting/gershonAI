@@ -1,7 +1,7 @@
 {
- "version": "1.1",
+ "version": "1.2",
  "url": "https://gershon.ai/articles/",
- "updated": "2026-11-26",
+ "updated": "2026-12-23",
  "articles": [
   {
    "slug": "why-we-built-gershon-ai",
@@ -156,6 +156,174 @@
    "url": "https://gershon.ai/articles/gershon-mcp/",
    "app_url": "https://gershon.ai/mcp",
    "read_minutes": 2
+  },
+  {
+   "slug": "first-us-salesperson-employee-agent-outsourced",
+   "app": "U.S. market",
+   "title": "Your first salesperson in the US: employee, agent or outsourced representation?",
+   "summary": "Hiring a first US salesperson costs more than $150,000 a year. Employee, agent or outsourced representation: how to validate the market before you hire.",
+   "url": "https://gershon.ai/articles/first-us-salesperson-employee-agent-outsourced/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-12-08",
+   "source_url": "https://www.gershonconsulting.com/first-us-salesperson-employee-agent-outsourced/"
+  },
+  {
+   "slug": "premier-commercial-etats-unis-salarie-agent-externalise",
+   "app": "U.S. market",
+   "title": "Premier commercial aux \u00c9tats-Unis : salari\u00e9, agent ou repr\u00e9sentation externalis\u00e9e ?",
+   "summary": "Recruter un premier commercial aux \u00c9tats-Unis co\u00fbte plus de 150 000 $ par an. Salari\u00e9, agent ou repr\u00e9sentation externalis\u00e9e : comment valider le march\u00e9 avant d\u2019embaucher.",
+   "url": "https://gershon.ai/articles/premier-commercial-etats-unis-salarie-agent-externalise/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "fr",
+   "date": "2026-12-08",
+   "source_url": "https://www.gershonconsulting.com/premier-commercial-etats-unis-salarie-agent-externalise/"
+  },
+  {
+   "slug": "ces-2027-prepare-now-client-meetings",
+   "app": "U.S. market",
+   "title": "CES 2027: prepare now to come back with clients",
+   "summary": "CES 2027 opens January 6 in Las Vegas, six weeks from now. For a European SME or mid-sized company, success at the show is decided before departure: a meeting agenda, defined targets, a planned follow-up.",
+   "url": "https://gershon.ai/articles/ces-2027-prepare-now-client-meetings/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-11-24",
+   "source_url": "https://www.gershonconsulting.com/ces-2027-prepare-now-client-meetings/"
+  },
+  {
+   "slug": "ces-2027-preparer-salon-rendez-vous-clients",
+   "app": "U.S. market",
+   "title": "CES 2027 : pr\u00e9parer le salon d\u00e8s maintenant pour en revenir avec des clients",
+   "summary": "Le CES 2027 ouvre le 6 janvier \u00e0 Las Vegas, dans six semaines. Pour une PME ou une ETI europ\u00e9enne, la r\u00e9ussite du salon se joue avant le d\u00e9part : agenda de rendez-vous, cibles d\u00e9finies, suivi pr\u00e9vu.",
+   "url": "https://gershon.ai/articles/ces-2027-preparer-salon-rendez-vous-clients/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 3,
+   "lang": "fr",
+   "date": "2026-11-24",
+   "source_url": "https://www.gershonconsulting.com/ces-2027-preparer-salon-rendez-vous-clients/"
+  },
+  {
+   "slug": "find-first-us-clients-linkedin",
+   "app": "U.S. market",
+   "title": "Finding your first US clients on LinkedIn",
+   "summary": "European companies invested $116.6 billion in the US in 2025. For an SME, it all starts with the first clients: here is how to find them on LinkedIn.",
+   "url": "https://gershon.ai/articles/find-first-us-clients-linkedin/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-11-17",
+   "source_url": "https://www.gershonconsulting.com/find-first-us-clients-linkedin/"
+  },
+  {
+   "slug": "trouver-premiers-clients-americains-linkedin",
+   "app": "U.S. market",
+   "title": "Trouver ses premiers clients am\u00e9ricains sur LinkedIn",
+   "summary": "Les entreprises europ\u00e9ennes ont investi 116,6 milliards de dollars aux \u00c9tats-Unis en 2025. Pour une PME, tout commence par les premiers clients : voici comment les trouver sur LinkedIn.",
+   "url": "https://gershon.ai/articles/trouver-premiers-clients-americains-linkedin/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "fr",
+   "date": "2026-11-17",
+   "source_url": "https://www.gershonconsulting.com/trouver-premiers-clients-americains-linkedin/"
+  },
+  {
+   "slug": "succeeding-in-the-us-2026-first-client-meetings",
+   "app": "U.S. market",
+   "title": "From trade event to first US client meetings",
+   "summary": "33,600 French companies now export to the US. After \u201cR\u00e9ussir aux \u00c9tats-Unis\u201d, one question remains: who will your first ten customers be?",
+   "url": "https://gershon.ai/articles/succeeding-in-the-us-2026-first-client-meetings/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/succeeding-in-the-us-2026-first-client-meetings/"
+  },
+  {
+   "slug": "reussir-aux-etats-unis-2026-premiers-rendez-vous-clients",
+   "app": "U.S. market",
+   "title": "R\u00e9ussir aux \u00c9tats-Unis 2026 : du salon aux premiers rendez-vous clients",
+   "summary": "33 600 entreprises fran\u00e7aises exportent vers les \u00c9tats-Unis. Apr\u00e8s \u00ab R\u00e9ussir aux \u00c9tats-Unis \u00bb, la question reste : qui seront vos dix premiers clients ?",
+   "url": "https://gershon.ai/articles/reussir-aux-etats-unis-2026-premiers-rendez-vous-clients/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "fr",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/reussir-aux-etats-unis-2026-premiers-rendez-vous-clients/"
+  },
+  {
+   "slug": "texas-florida-north-carolina-european-companies",
+   "app": "U.S. market",
+   "title": "Texas, Florida, North Carolina: why the US South attracts European companies",
+   "summary": "European investment is moving to the US South. For an SME, the right state is the one where its customers are.",
+   "url": "https://gershon.ai/articles/texas-florida-north-carolina-european-companies/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/texas-florida-north-carolina-european-companies/"
+  },
+  {
+   "slug": "texas-floride-caroline-du-nord-entreprises-europeennes",
+   "app": "U.S. market",
+   "title": "Texas, Floride, Caroline du Nord : pourquoi le Sud attire les Europ\u00e9ens",
+   "summary": "Les investissements europ\u00e9ens se tournent vers le Sud des \u00c9tats-Unis. Pour une PME, le bon \u00c9tat est celui o\u00f9 sont ses clients.",
+   "url": "https://gershon.ai/articles/texas-floride-caroline-du-nord-entreprises-europeennes/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "fr",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/texas-floride-caroline-du-nord-entreprises-europeennes/"
+  },
+  {
+   "slug": "us-tariffs-european-smes-2026",
+   "app": "U.S. market",
+   "title": "US tariffs in 2026: what European SMEs need to know",
+   "summary": "A 15% ceiling, exceptions, steel at 50%: the rules are set until 2029. Tariffs can be managed; losing your place with a customer is much harder.",
+   "url": "https://gershon.ai/articles/us-tariffs-european-smes-2026/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "en",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/us-tariffs-european-smes-2026/"
+  },
+  {
+   "slug": "droits-de-douane-americains-pme-europeennes-2026",
+   "app": "U.S. market",
+   "title": "Droits de douane am\u00e9ricains en 2026 : ce que les PME europ\u00e9ennes doivent savoir",
+   "summary": "Plafond de 15 %, exceptions, acier \u00e0 50 % : les r\u00e8gles sont fix\u00e9es jusqu\u2019en 2029. Les tarifs se g\u00e8rent, une place perdue chez un client beaucoup moins.",
+   "url": "https://gershon.ai/articles/droits-de-douane-americains-pme-europeennes-2026/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 2,
+   "lang": "fr",
+   "date": "2026-11-06",
+   "source_url": "https://www.gershonconsulting.com/droits-de-douane-americains-pme-europeennes-2026/"
+  },
+  {
+   "slug": "us-market-european-companies-barometer-2026",
+   "app": "U.S. market",
+   "title": "US market: despite tariffs, European companies keep coming",
+   "summary": "680 European projects in the US in H1 2026: the EACC Transatlantic Expansion Barometer confirms Europe keeps accelerating across the Atlantic, despite tariffs.",
+   "url": "https://gershon.ai/articles/us-market-european-companies-barometer-2026/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 3,
+   "lang": "en",
+   "date": "2026-10-08",
+   "source_url": "https://www.gershonconsulting.com/us-market-european-companies-barometer-2026/"
+  },
+  {
+   "slug": "marche-americain-entreprises-europeennes-barometer-2026",
+   "app": "U.S. market",
+   "title": "March\u00e9 am\u00e9ricain : malgr\u00e9 les droits de douane, les entreprises europ\u00e9ennes continuent d\u2019y aller",
+   "summary": "680 projets europ\u00e9ens aux \u00c9tats-Unis au premier semestre 2026 : le Transatlantic Expansion Barometer de l\u2019EACC confirme que l\u2019Europe continue d\u2019acc\u00e9l\u00e9rer outre-Atlantique, malgr\u00e9 les tarifs.",
+   "url": "https://gershon.ai/articles/marche-americain-entreprises-europeennes-barometer-2026/",
+   "app_url": "https://www.gershonconsulting.com/calendar",
+   "read_minutes": 3,
+   "lang": "fr",
+   "date": "2026-10-08",
+   "source_url": "https://www.gershonconsulting.com/marche-americain-entreprises-europeennes-barometer-2026/"
   }
  ]
 }

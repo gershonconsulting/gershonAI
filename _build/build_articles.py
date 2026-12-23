@@ -8,7 +8,9 @@ from articles_content import ARTICLES, DATE, AUTHOR
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "articles")
 BASE = "https://gershon.ai"
-VERSION = "1.1"
+VERSION = "1.2"
+WEEKLY_FILE = os.path.join(os.path.dirname(__file__), "weekly_articles.json")
+WEEKLY = json.load(open(WEEKLY_FILE)) if os.path.exists(WEEKLY_FILE) else []
 e = html.escape
 
 CSS = """
@@ -48,6 +50,12 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.02e
 .body li::before{content:'';position:absolute;left:2px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--red)}
 .pod{margin:22px 0 4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}.pod .eb{margin-bottom:10px}.pod audio{width:100%}.pod small{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px}
 .body blockquote{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.25;color:var(--red);border-left:3px solid var(--red);padding:4px 0 4px 22px;margin:30px 0}
+.body a{color:var(--red2);overflow-wrap:anywhere}.body h3{font-size:22px;margin:28px 0 10px}
+.body ol{margin:6px 0 22px 24px}.body ol li{padding-left:6px}.body ol li::before{display:none}
+.tw{overflow-x:auto;margin:8px 0 24px}.body table{width:100%;border-collapse:collapse;font-size:15.5px;background:#fff}
+.body th,.body td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.body th{background:var(--tint)}
+.sec{max-width:1180px;margin:0 auto;padding:24px 28px 20px}.sec h2{font-size:34px}.sec p{color:var(--char);max-width:640px;margin-top:8px}
+.fr{max-width:1180px;margin:-56px auto 0;padding:0 28px 72px;font-size:14.5px;line-height:1.9}.fr a{color:var(--red2)}
 .app{max-width:760px;margin:16px auto 0;padding:0 28px}
 .app>div{background:var(--tint);border:1px solid #ffd9d3;border-radius:16px;padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .app b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px;display:block}.app span{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red2)}
@@ -65,9 +73,9 @@ footer{border-top:1px solid var(--line);text-align:center;padding:32px;color:#88
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>'
 
 
-def head(title, desc, url, extra=""):
-    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"/><link rel="canonical" href="{url}"/>
+def head(title, desc, url, extra="", lang="en", canonical=None):
+    return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"/><link rel="canonical" href="{canonical or url}"/>
 <meta property="og:type" content="article"/><meta property="og:title" content="{e(title)}"/><meta property="og:description" content="{e(desc)}"/><meta property="og:url" content="{url}"/><meta property="og:site_name" content="Gershon.AI"/><meta name="twitter:card" content="summary"/>
 <link rel="icon" href="/assets/gershon-ai-logo.png"/>{FONTS}<style>{CSS}</style>{extra}</head><body>
 <header class="top"><div class="top-in"><a href="/"><img src="/assets/gershon-ai-logo.png" alt="Gershon.AI"/></a>
@@ -122,6 +130,54 @@ def article_page(a, others):
 <section class="more"><h2>More from the series</h2><div class="grid">{more}</div><p style="padding-bottom:40px"><a href="/articles/" style="color:var(--red);font-weight:600;text-decoration:none">All articles →</a></p></section></main>""" + FOOT)
 
 
+FR_MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+EN_MONTHS = "January February March April May June July August September October November December".split()
+TEXT = {
+    "en": {"tag": "U.S. market · Weekly", "read": "min read", "other": "Lire en français", "first": "First published on",
+           "box": "U.S. market entry", "btn": "Book a call", "more": "More on the U.S. market", "all": "All articles →", "go": "Read →"},
+    "fr": {"tag": "Marché américain · Hebdo", "read": "min de lecture", "other": "Read in English", "first": "Première publication sur",
+           "box": "Se développer aux États-Unis", "btn": "Réserver un échange", "more": "À lire aussi", "all": "Tous les articles →", "go": "Lire →"},
+}
+
+
+def long_date(iso, lang):
+    y, m, d = map(int, iso.split("-"))
+    return f"{'1er' if d == 1 else d} {FR_MONTHS[m - 1]} {y}" if lang == "fr" else f"{EN_MONTHS[m - 1]} {d}, {y}"
+
+
+def weekly_card(a):
+    t = TEXT[a["lang"]]
+    return f"""<a class="card" href="/articles/{a['slug']}/"><div class="tag">{t['tag']}</div><h3>{e(a['title'])}</h3><p>{e(a['dek'])}</p><div class="meta"><span>{long_date(a['iso'], a['lang'])}</span><span>{t['go']}</span></div></a>"""
+
+
+def weekly_page(a, others):
+    t, url = TEXT[a["lang"]], f"{BASE}/articles/{a['slug']}/"
+    pair_url, other = f"{BASE}/articles/{a['pair']}/", "fr" if a["lang"] == "en" else "en"
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["dek"], "inLanguage": a["lang"],
+                     "author": {"@type": "Person", "name": "Olivier Attia"},
+                     "publisher": {"@type": "Organization", "name": "Gershon Consulting", "url": "https://www.gershonconsulting.com"},
+                     "datePublished": a["iso"], "mainEntityOfPage": a["source"]}, ensure_ascii=False).replace("</", "<\\/")
+    extra = f"""<link rel="alternate" hreflang="{a['lang']}" href="{url}"/><link rel="alternate" hreflang="{other}" href="{pair_url}"/><script type="application/ld+json">{ld}</script>"""
+    body = a["html"].replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
+    # The original post is on gershonconsulting.com, so search engines are pointed there.
+    return (head(f"{a['title']} | Gershon.AI", a["dek"], url, extra, a["lang"], a["source"]) +
+            f"""<main><article class="art"><div class="eb">{t['tag']}</div><h1>{e(a['title'])}</h1><p class="dek">{e(a['dek'])}</p>
+<div class="byline"><span>{e(AUTHOR) if a['lang'] == 'en' else 'Olivier Attia, fondateur, Gershon Consulting'}</span><span>{long_date(a['iso'], a['lang'])}</span><span>{a['read']} {t['read']}</span><a href="/articles/{a['pair']}/" hreflang="{other}">{t['other']}</a></div>
+<div class="body">{body}<p style="font-size:15px;color:var(--muted)">{t['first']} <a href="{e(a['source'])}">gershonconsulting.com</a>.</p></div></article>
+<section class="app"><div><div><b>{t['box']}</b><span>gershonconsulting.com</span></div><a class="pill" href="https://www.gershonconsulting.com/calendar">{t['btn']}</a></div></section>
+<section class="more"><h2>{t['more']}</h2><div class="grid">{''.join(weekly_card(o) for o in others)}</div><p style="padding-bottom:40px"><a href="/articles/" style="color:var(--red);font-weight:600;text-decoration:none">{t['all']}</a></p></section></main>""" + FOOT)
+
+
+def weekly_section():
+    en, fr = ([a for a in WEEKLY if a["lang"] == lang] for lang in ("en", "fr"))
+    if not en:
+        return ""
+    links = " · ".join(f'<a href="/articles/{a["slug"]}/" hreflang="fr">{e(a["title"])}</a>' for a in fr)
+    return f"""<section class="sec"><h2>The U.S. market, week by week</h2><p>Practical articles for European companies entering the United States.</p></section>
+<section class="grid">{''.join(weekly_card(a) for a in en)}</section><div class="fr" lang="fr"><b>En français :</b> {links}</div>
+<section class="sec"><h2>Inside the apps</h2></section>"""
+
+
 def index_page():
     feat = [a for a in ARTICLES if a.get("featured")][0]
     rest = [a for a in ARTICLES if not a.get("featured")]
@@ -131,7 +187,7 @@ def index_page():
             f"""<main><section class="hero"><div class="eb">gershon.ai/articles</div><h1>Why we built <em>every app.</em></h1>
 <p>Thirteen years of U.S. market entry taught us where growth leaks. Each app plugs one leak. These articles explain the reason behind each one, what it does and why it matters for your U.S. pipeline.</p></section>
 <section class="feat"><a href="/articles/{feat['slug']}/"><div><div class="eb">Start here · {e(feat['tag'])}</div><h2>{e(feat['title'])}</h2></div><div><p>{e(feat['dek'])}</p><span class="go">Read the story · {feat['read']} min →</span></div></a></section>
-<section class="grid">{''.join(card(a) for a in rest)}</section></main>""" + FOOT)
+{weekly_section()}<section class="grid">{''.join(card(a) for a in rest)}</section></main>""" + FOOT)
 
 
 def main():
@@ -141,11 +197,19 @@ def main():
         others = [ARTICLES[(i + k) % len(ARTICLES)] for k in (1, 2, 3)]
         d = os.path.join(OUT, a["slug"]); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w").write(article_page(a, others))
-    feed = {"version": VERSION, "url": f"{BASE}/articles/", "updated": "2026-11-26",
+    for a in WEEKLY:
+        same = [o for o in WEEKLY if o["lang"] == a["lang"]]
+        i = same.index(a)
+        others = [same[(i + k) % len(same)] for k in (1, 2, 3)]
+        d = os.path.join(OUT, a["slug"]); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w").write(weekly_page(a, others))
+    feed = {"version": VERSION, "url": f"{BASE}/articles/", "updated": "2026-12-23",
             "articles": [{"slug": a["slug"], "app": a["app"], "title": a["title"], "summary": a["dek"],
-                          "url": f"{BASE}/articles/{a['slug']}/", "app_url": a["url"], "read_minutes": a["read"], **({"audio_url": BASE + a["audio"]} if a.get("audio") else {})} for a in ARTICLES]}
+                          "url": f"{BASE}/articles/{a['slug']}/", "app_url": a["url"], "read_minutes": a["read"], **({"audio_url": BASE + a["audio"]} if a.get("audio") else {})} for a in ARTICLES] +
+            [{"slug": a["slug"], "app": "U.S. market", "title": a["title"], "summary": a["dek"], "url": f"{BASE}/articles/{a['slug']}/",
+              "app_url": "https://www.gershonconsulting.com/calendar", "read_minutes": a["read"], "lang": a["lang"], "date": a["iso"], "source_url": a["source"]} for a in WEEKLY]}
     open(os.path.join(OUT, "articles.json"), "w").write(json.dumps(feed, indent=1))
-    print(f"built {len(ARTICLES)} articles + index + feed")
+    print(f"built {len(ARTICLES)} app articles + {len(WEEKLY)} weekly pages + index + feed")
 
 
 if __name__ == "__main__":
