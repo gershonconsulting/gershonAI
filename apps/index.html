@@ -209,7 +209,7 @@
   @media (max-width:560px){ .topnav{gap:12px;font-size:10px} .topnav a:last-child{display:none} }
   .empty { max-width:1320px; margin:0 auto; padding:40px; color:var(--muted); display:none; }
 </style>
-</head>
+<link rel="icon" type="image/png" href="/assets/gershon-ai-icon.png"/></head>
 <body>
 <header class="topbar">
   <div class="topbar-inner">
@@ -617,5 +617,5 @@ document.querySelectorAll("img.hero-logo,img[data-logo]").forEach(function(i){i.
   chips.forEach(function(c){c.addEventListener('click',function(){chips.forEach(function(x){x.classList.remove('on')});c.classList.add('on');f=c.getAttribute('data-f');run();});});
 })();
 </script>
-</body>
+<script src="/assets/chat.js?v=1" defer></script></body>
 </html>

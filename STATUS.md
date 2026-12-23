@@ -1,7 +1,7 @@
 # gershonAI hub — STATUS (updated 2026-12-23)
 
 Static hub for gershon.ai. Cloudflare Pages project `gershon-ai` (direct zip upload, no Git link).
-Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/ + articles/ + assets/ uploaded in the Pages dashboard (see HANDOFF.txt).
+Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/ + articles/ + assets/ + _worker.js + _routes.json uploaded in the Pages dashboard (see HANDOFF.txt).
 
 ## Pages
 - `/` index.html — NEW home 2026-11-16: AI marketing agency teaser (gershonconsulting.com layout, Gershon.AI logo, 6 agents, early-access call)
@@ -12,7 +12,14 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR): add the slugs to PAIRS in _build/import_wordpress.py, run it, then build_articles.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
+## AI chat (v1.0.0, 2026-12-23)
+- Widget assets/chat.js on every public page (not /internal). Endpoint /api/chat in _worker.js: Workers AI binding `AI`, llama-3.3-70b, answers only from site content, nothing stored.
+- Needs the Workers AI binding named `AI` on the Pages project (Settings > Bindings, Production). Without it GET /api/chat says ready:false and the button stays hidden.
+- After changing apps/, agents/ or articles/: `python3 _build/build_chat.py` (rebuilds _worker.js, never edit it by hand). Tests: `node --test _build/tests/chat.test.mjs`.
+- Logo: master in _build/gershon-ai-logo-master.png, `_build/make_logo.py` makes the light, dark and icon files. Use gershon-ai-logo-dark.png on dark headers, never a CSS white filter.
+
 ## ✅ Done
+- ✅ 2026-12-23 Logo fixed: real 3D Gershon.AI logo on the dark home/agents headers (a CSS filter had turned it into a white blob), full-colour file restored everywhere, tab icon added. 38 pages x desktop/phone: no overflow, no JS errors. Chat tests 8/8.
 - ✅ 2026-12-23 Articles v1.2: the 7 weekly gershonconsulting.com articles (Oct 8 to Dec 8), EN + FR = 14 pages, text imported as published, canonical = original post. New "The U.S. market, week by week" section on /articles/. Desktop 1280 / mobile 390: no overflow, no JS errors, no broken internal links.
 - ✅ 2026-11-30 nightly hub v1.5.6: Expenses tile on /internal now https://expenses.gershon.ai (was expenses.gershoncrm.com; both hosts answer). Other tiles unchanged (no live .gershon.ai host for client/company/finance).
 - ✅ 2026-11-26 Articles v1.1: LinkedIn article "If you pay peanuts, you get monkeys!" at /articles/if-you-pay-peanuts-you-get-monkeys/ with podcast MP3 (Kokoro TTS, 2 hosts, 4:28). PR #20. DEPLOYED to production (Pages zip upload from branch deploy-zip via dashboard). This upload also put v1.5.3–1.5.5 and /articles live.
@@ -29,4 +36,4 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - ❌ enricherpro.com / qrnetworking.com redirect to dead novita sandboxes; xpensepro.com redirects to a genspark space.
 
 ## Deploy route (works, no human)
-zip index.html internal.html agents platforms mcp apps articles assets → push as gershon-ai-site.zip to branch deploy-zip → in dash.cloudflare.com Pages gershon-ai > Create deployment, fetch raw.githubusercontent.com/.../deploy-zip/gershon-ai-site.zip in page JS, inject into the .zip file input via DataTransfer → Save and deploy.
+zip index.html internal.html agents platforms mcp apps articles assets _worker.js _routes.json → push as gershon-ai-site.zip to branch deploy-zip → in dash.cloudflare.com Pages gershon-ai > Create deployment, fetch raw.githubusercontent.com/.../deploy-zip/gershon-ai-site.zip in page JS, inject into the .zip file input via DataTransfer → Save and deploy.

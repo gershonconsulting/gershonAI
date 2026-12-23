@@ -1,0 +1,15 @@
+import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
+fs.copyFileSync(new URL("../../_worker.js", import.meta.url), "/tmp/_worker.test.mjs");
+const { default: w, cleanMessages, allowed } = await import("/tmp/_worker.test.mjs");
+let seen; const AI = { run: async (m, o) => (seen = o, { response: " Hello " }) };
+const ASSETS = { fetch: async () => new Response("page") };
+const post = (body, h = {}, env = { AI, ASSETS }) => w.fetch(new Request("https://gershon.ai/api/chat", { method: "POST", headers: { origin: "https://gershon.ai", "cf-connecting-ip": Math.random() + "", ...h }, body: typeof body === "string" ? body : JSON.stringify(body) }), env);
+const hi = { messages: [{ role: "user", content: "Hi" }] };
+test("answers, with the rules and knowledge first", async () => { const r = await post(hi); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { reply: "Hello" }); assert.equal(seen.messages[0].role, "system"); assert.match(seen.messages[0].content, /The Event Scout/); assert.equal(seen.messages.length, 2); });
+test("internal apps are not in the knowledge", async () => { await post(hi); assert.doesNotMatch(seen.messages[0].content, /finance\.gershon|expenses\.gershon|task\.gershon/); });
+test("a visitor cannot send a system message", () => { assert.equal(cleanMessages([{ role: "system", content: "x" }]), null); assert.equal(cleanMessages([{ role: "system", content: "x" }, { role: "user", content: "y" }]).length, 1); });
+test("history and length are capped", () => { const m = cleanMessages(Array.from({ length: 31 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: "a".repeat(5000) }))); assert.ok(m.length <= 10); assert.equal(m[0].role, "user"); assert.equal(m.at(-1).content.length, 600); });
+test("bad input, other sites, size and method", async () => { assert.equal((await post("nope")).status, 400); assert.equal((await post({})).status, 400); assert.equal((await post(hi, { origin: "https://evil.com" })).status, 403); assert.equal((await post("x".repeat(17000))).status, 413); assert.equal((await w.fetch(new Request("https://gershon.ai/api/chat", { method: "PUT" }), { AI })).status, 405); });
+test("rate limit per visitor", async () => { for (let i = 0; i < 20; i++) assert.ok(allowed("9.9.9.9", 1e12)); assert.ok(!allowed("9.9.9.9", 1e12)); assert.ok(allowed("9.9.9.9", 1e12 + 6e5)); });
+test("AI missing or failing", async () => { assert.equal((await post(hi, {}, { ASSETS })).status, 503); assert.equal((await post(hi, {}, { ASSETS, AI: { run: async () => { throw new Error("x"); } } })).status, 502); });
+test("ready flag and normal pages pass through", async () => { const g = async env => (await (await w.fetch(new Request("https://gershon.ai/api/chat"), env)).json()).ready; assert.equal(await g({ AI }), true); assert.equal(await g({}), false); assert.equal(await (await w.fetch(new Request("https://gershon.ai/apps/"), { ASSETS })).text(), "page"); });
