@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 fs.copyFileSync(new URL("../../_worker.js", import.meta.url), "/tmp/_worker.test.mjs");
-const { default: w, cleanMessages, allowed } = await import("/tmp/_worker.test.mjs");
+const { default: w, cleanMessages, allowed, leaks } = await import("/tmp/_worker.test.mjs");
 let seen; const AI = { run: async (m, o) => (seen = o, { response: " Hello " }) };
 const ASSETS = { fetch: async () => new Response("page") };
 const post = (body, h = {}, env = { AI, ASSETS }) => w.fetch(new Request("https://gershon.ai/api/chat", { method: "POST", headers: { origin: "https://gershon.ai", "cf-connecting-ip": Math.random() + "", ...h }, body: typeof body === "string" ? body : JSON.stringify(body) }), env);
@@ -13,3 +13,5 @@ test("bad input, other sites, size and method", async () => { assert.equal((awai
 test("rate limit per visitor", async () => { for (let i = 0; i < 20; i++) assert.ok(allowed("9.9.9.9", 1e12)); assert.ok(!allowed("9.9.9.9", 1e12)); assert.ok(allowed("9.9.9.9", 1e12 + 6e5)); });
 test("AI missing or failing", async () => { assert.equal((await post(hi, {}, { ASSETS })).status, 503); assert.equal((await post(hi, {}, { ASSETS, AI: { run: async () => { throw new Error("x"); } } })).status, 502); });
 test("ready flag and normal pages pass through", async () => { const g = async env => (await (await w.fetch(new Request("https://gershon.ai/api/chat"), env)).json()).ready; assert.equal(await g({ AI }), true); assert.equal(await g({}), false); assert.equal(await (await w.fetch(new Request("https://gershon.ai/apps/"), { ASSETS })).text(), "page"); });
+test("replies that print the instructions are replaced, normal ones are not", async () => { const sys = seen.messages[0].content; const r = await post(hi, {}, { ASSETS, AI: { run: async () => ({ response: sys.slice(0, 1500) }) } }); assert.match((await r.json()).reply, /^I can't share/);
+  for (const ok of ["The cost depends on the company's goals. For more information, you can book a 20-minute call at https://www.gershonconsulting.com/calendar.", "I don't have that information. I suggest a 20-minute call: https://www.gershonconsulting.com/calendar", "I am the Gershon.AI assistant, the AI chat on the website gershon.ai. I answer questions about Gershon.AI, its AI agents, its apps and its articles.", "The CRM is marked as \"coming soon\" and is not available yet."]) assert.equal(leaks(ok), false, ok); });
