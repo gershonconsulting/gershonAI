@@ -1,15 +1,41 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 fs.copyFileSync(new URL("../../_worker.js", import.meta.url), "/tmp/_worker.test.mjs");
-const { default: w, cleanMessages, allowed } = await import("/tmp/_worker.test.mjs");
+const { default: w, cleanMessages, allowed, cleanSite, cleanLinkedin } = await import("/tmp/_worker.test.mjs");
 let seen; const AI = { run: async (m, o) => (seen = o, { response: " Hello " }) };
 const ASSETS = { fetch: async () => new Response("page") };
 const post = (body, h = {}, env = { AI, ASSETS }) => w.fetch(new Request("https://gershon.ai/api/chat", { method: "POST", headers: { origin: "https://gershon.ai", "cf-connecting-ip": Math.random() + "", ...h }, body: typeof body === "string" ? body : JSON.stringify(body) }), env);
 const hi = { messages: [{ role: "user", content: "Hi" }] };
-test("answers, with the rules and knowledge first", async () => { const r = await post(hi); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { reply: "Hello" }); assert.equal(seen.messages[0].role, "system"); assert.match(seen.messages[0].content, /The Event Scout/); assert.equal(seen.messages.length, 2); });
+test("answers, with the rules and knowledge first", async () => { const r = await post(hi); assert.equal(r.status, 200); assert.deepEqual(await r.json(), { reply: "Hello", ask: false }); assert.equal(seen.messages[0].role, "system"); assert.match(seen.messages[0].content, /The Event Scout/); assert.equal(seen.messages.length, 2); });
 test("internal apps are not in the knowledge", async () => { await post(hi); assert.doesNotMatch(seen.messages[0].content, /finance\.gershon|expenses\.gershon|task\.gershon/); });
 test("a visitor cannot send a system message", () => { assert.equal(cleanMessages([{ role: "system", content: "x" }]), null); assert.equal(cleanMessages([{ role: "system", content: "x" }, { role: "user", content: "y" }]).length, 1); });
 test("history and length are capped", () => { const m = cleanMessages(Array.from({ length: 31 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: "a".repeat(5000) }))); assert.ok(m.length <= 10); assert.equal(m[0].role, "user"); assert.equal(m.at(-1).content.length, 600); });
-test("bad input, other sites, size and method", async () => { assert.equal((await post("nope")).status, 400); assert.equal((await post({})).status, 400); assert.equal((await post(hi, { origin: "https://evil.com" })).status, 403); assert.equal((await post("x".repeat(17000))).status, 413); assert.equal((await w.fetch(new Request("https://gershon.ai/api/chat", { method: "PUT" }), { AI })).status, 405); });
+test("bad input, other sites, size and method", async () => { assert.equal((await post("nope")).status, 400); assert.equal((await post({})).status, 400); assert.equal((await post(hi, { origin: "https://evil.com" })).status, 403); assert.equal((await post("x".repeat(25000))).status, 413); assert.equal((await w.fetch(new Request("https://gershon.ai/api/chat", { method: "PUT" }), { AI })).status, 405); });
 test("rate limit per visitor", async () => { for (let i = 0; i < 20; i++) assert.ok(allowed("9.9.9.9", 1e12)); assert.ok(!allowed("9.9.9.9", 1e12)); assert.ok(allowed("9.9.9.9", 1e12 + 6e5)); });
 test("AI missing or failing", async () => { assert.equal((await post(hi, {}, { ASSETS })).status, 503); assert.equal((await post(hi, {}, { ASSETS, AI: { run: async () => { throw new Error("x"); } } })).status, 502); });
 test("ready flag and normal pages pass through", async () => { const g = async env => (await (await w.fetch(new Request("https://gershon.ai/api/chat"), env)).json()).ready; assert.equal(await g({ AI }), true); assert.equal(await g({}), false); assert.equal(await (await w.fetch(new Request("https://gershon.ai/apps/"), { ASSETS })).text(), "page"); });
+
+const long = { messages: [{ role: "user", content: "Can we find 50 US customers in 3 months?" }] };
+test("asks for website and LinkedIn once, after a real question", async () => {
+  const a = await (await post(long)).json(); assert.equal(a.ask, true); assert.match(a.reply, /^Hello\n\nCan I ask for your website and your LinkedIn/); assert.match(seen.messages[0].content, /FOR THIS ANSWER ONLY/);
+  const b = await (await post({ ...long, asked: true })).json(); assert.deepEqual(b, { reply: "Hello", ask: false });
+});
+test("website and LinkedIn checks", () => {
+  assert.equal(cleanSite("acme.com"), "https://acme.com"); assert.equal(cleanSite("http://www.acme.co.uk/en/?a=1"), "https://www.acme.co.uk/en");
+  for (const x of ["", "acme", "linkedin.com/in/x", "javascript:alert(1)", "a@b.com", null]) assert.equal(cleanSite(x), null, String(x));
+  assert.equal(cleanLinkedin("de.linkedin.com/in/jane-doe?x=1"), "https://www.linkedin.com/in/jane-doe"); assert.equal(cleanLinkedin("https://www.linkedin.com/company/acme/"), "https://www.linkedin.com/company/acme");
+  for (const x of ["", "jane doe", "https://evil.com/linkedin.com/in/x", "linkedin.com"]) assert.equal(cleanLinkedin(x), null, x);
+});
+test("lead is forwarded, failures are reported, other sites refused", async () => {
+  const real = globalThis.fetch; let out, status = 200;
+  globalThis.fetch = async (u, o) => (out = { u, b: JSON.parse(o.body) }, new Response(JSON.stringify({ ok: status === 200 }), { status }));
+  const go = (b, h = {}) => w.fetch(new Request("https://gershon.ai/api/lead", { method: "POST", headers: { origin: "https://gershon.ai", "cf-connecting-ip": Math.random() + "", ...h }, body: JSON.stringify(b) }), {});
+  const ok = { website: "acme.com", linkedin: "linkedin.com/in/jane", ...long };
+  try {
+    assert.deepEqual(await (await go(ok)).json(), { ok: true }); assert.match(out.u, /ai-chat-lead$/); assert.equal(out.b.website, "https://acme.com"); assert.equal(out.b.messages.length, 1);
+    assert.equal((await go({ ...ok, website: "x" })).status, 400); assert.equal((await go({ ...ok, linkedin: "x" })).status, 400); assert.equal((await go({ ...ok, messages: [] })).status, 400);
+    assert.equal((await go(ok, { origin: "https://evil.com" })).status, 403);
+    status = 500; assert.equal((await go(ok)).status, 502);
+    status = 200; for (let i = 0; i < 5; i++) assert.equal((await go(ok, { "cf-connecting-ip": "7.7.7.7" })).status, 200); assert.equal((await go(ok, { "cf-connecting-ip": "7.7.7.7" })).status, 429);
+  } finally { globalThis.fetch = real; }
+});
+test("/calendar goes to the Gershon Consulting calendar", async () => { for (const p of ["/calendar", "/calendar/"]) { const r = await w.fetch(new Request("https://gershon.ai" + p), { ASSETS }); assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "https://www.gershonconsulting.com/calendar"); } });

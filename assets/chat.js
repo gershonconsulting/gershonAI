@@ -1,8 +1,8 @@
-/* Gershon.AI chat widget. Talks to /api/chat. Nothing is stored; the conversation lives in this page only. */
+/* Gershon.AI chat widget: blunt advice first (/api/chat), then website + LinkedIn, emailed to the Gershon team with the conversation (/api/lead). */
 (function () {
   "use strict";
   if (window.__gaiChat) return; window.__gaiChat = 1;
-  var CALL = "https://www.gershonconsulting.com/calendar", msgs = [], busy = false;
+  var CALL = "https://gershon.ai/calendar", msgs = [], log = [], busy = false, asked = false, sent = false, card = null;
   var css = "#gai,#gai *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:normal}" +
     "#gai{position:fixed;right:24px;bottom:24px;z-index:9999}" +
     "#gai button{font:inherit;cursor:pointer;border:0}" +
@@ -23,6 +23,7 @@
     "#gai input{flex:1;min-width:0;font-size:16px;border:1px solid #c9c9c4;border-radius:999px;padding:10px 15px;color:#1a1a1a;background:#fff}#gai input:focus{outline:2px solid #FE1B04;outline-offset:0;border-color:transparent}" +
     "#gai form button{background:#FE1B04;color:#fff;border-radius:999px;padding:0 17px;font-weight:600;font-size:14px}#gai form button:disabled{opacity:.5;cursor:default}" +
     "#gai .n{font-size:12px;color:#666;text-align:center;padding:0 12px 10px;background:#fff}#gai .n a{color:#d11200}" +
+    "#gai .c{align-self:stretch;flex-direction:column;border:1px solid #e5e5e5;border-radius:14px;padding:12px}#gai .c label{font-size:13px;font-weight:600;color:#1a1a1a;display:block}#gai .c input{width:100%;margin-top:4px;border-radius:10px;font-weight:400}#gai .c button{padding:11px 17px}#gai .c .e{font-size:13px;color:#b01200}#gai .c .e:empty{display:none}" +
     "#gai .t{color:#666}@media(max-width:520px){#gai{right:16px;bottom:16px}#gai.on{inset:0}#gai .p{width:100%;height:100dvh;border-radius:0}}@media print{#gai{display:none}}";
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
   var root = el("div"); root.id = "gai";
@@ -44,7 +45,7 @@
         var tail = (s.match(/[.,;:!?]+$/) || [""])[0], u = tail ? s.slice(0, -tail.length) : s, h = "";
         try { h = new URL(u).hostname; } catch (_) {}
         if (OK.test(h)) {
-          var a = el("a", "", u === CALL ? "Book a call" : u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); a.href = u; a.target = "_blank"; a.rel = "noopener";
+          var a = el("a", "", u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); a.href = u; a.target = "_blank"; a.rel = "noopener";
           e.append(a, tail); return;
         }
       }
@@ -53,24 +54,66 @@
   }
   function add(role, text) { var e = el("div", "m " + (role === "user" ? "u" : "a")); fill(e, text); list.appendChild(e); list.scrollTop = list.scrollHeight; return e; }
   var ERR = { rate: "You've asked a lot of questions in a short time. Please try again in a few minutes, or book a call: " + CALL };
+  // Website + LinkedIn: two boxes under the question, or typed straight into the chat.
+  function showCard() {
+    if (card || sent) return;
+    var f = el("form", "c"), er = el("div", "e"), b = el("button", "", "Send"); er.setAttribute("role", "alert"); b.type = "submit";
+    function box(label, ph) { var l = el("label", "", label), i = el("input"); i.maxLength = 200; i.placeholder = ph; i.autocapitalize = "off"; i.spellcheck = false; l.appendChild(i); f.appendChild(l); return i; }
+    var w = box("Website", "yourcompany.com"), k = box("LinkedIn profile", "linkedin.com/in/yourname"); f.append(er, b);
+    card = { f: f, w: w, k: k, er: er, b: b };
+    f.onsubmit = function (e) { e.preventDefault(); sendLead(); };
+    list.appendChild(f);
+  }
+  function sendLead() {
+    var c = card; if (!c || c.b.disabled) return;
+    c.er.textContent = "";
+    if (!c.w.value.trim()) { c.er.textContent = "Please add your website."; c.w.focus(); return; }
+    if (!c.k.value.trim()) { c.er.textContent = "Please add your LinkedIn profile."; c.k.focus(); return; }
+    c.b.disabled = true; c.b.textContent = "Sending…";
+    // Keep the first question and the latest turns.
+    var talk = log.length > 20 ? log.slice(0, 2).concat(log.slice(-18)) : log;
+    fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ website: c.w.value, linkedin: c.k.value, messages: talk, page: location.pathname }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw d.error;
+        sent = true; card = null; c.f.remove();
+        add("user", c.w.value.trim() + "\n" + c.k.value.trim());
+        add("assistant", "Thank you, our team now has your question, your website and your LinkedIn profile.\n\nI'm just an AI. For this type of request, I highly recommend that you speak with a human. Secure a meeting at " + CALL);
+      })
+      .catch(function (e) {
+        c.b.disabled = false; c.b.textContent = "Send";
+        c.er.textContent = e === "website" ? "That website doesn't look right. Example: yourcompany.com" : e === "linkedin" ? "Please paste the link to your LinkedIn profile. Example: linkedin.com/in/yourname" : "It didn't go through. Please try again in a minute.";
+      });
+  }
+  // True when the message was only contact details, so the AI has nothing to answer.
+  function takeLinks(q) {
+    if (!card) return false;
+    var li = q.match(/(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/[^\s,;]+/i), rest = li ? q.replace(li[0], " ") : q;
+    rest = rest.replace(/\S+@\S+/g, " ");
+    var site = rest.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s,;]*)?/i), left = (site ? rest.replace(site[0], " ") : rest).trim();
+    if ((!li && !site) || left.length > 40 || /\?/.test(left)) return false;
+    if (site) card.w.value = site[0]; if (li) card.k.value = li[0];
+    list.appendChild(card.f); inp.value = ""; sendLead(); list.scrollTop = list.scrollHeight;
+    return true;
+  }
   function ask(q) {
-    q = q.trim(); if (!q || busy) return;
+    q = q.trim(); if (!q || busy || takeLinks(q)) return;
     var sug = list.querySelector(".q"); if (sug) sug.remove();
-    busy = true; send.disabled = true; inp.value = ""; add("user", q); msgs.push({ role: "user", content: q });
+    busy = true; send.disabled = true; inp.value = ""; add("user", q); msgs.push({ role: "user", content: q }); log.push({ role: "user", content: q });
     var wait = add("assistant", "Thinking…"); wait.classList.add("t");
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
-    fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: msgs.slice(-10) }), signal: ctl.signal })
+    fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: msgs.slice(-9), asked: asked }), signal: ctl.signal })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); })
-      .catch(function (e) { wait.remove(); msgs.pop(); add("assistant", ERR[e] || "I couldn't answer just now. Please try again, or book a call with our team: " + CALL); if (!inp.value) inp.value = q; })
+      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); log.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); if (d.ask) { asked = true; showCard(); } })
+      .catch(function (e) { wait.remove(); msgs.pop(); log.pop(); add("assistant", ERR[e] || "I couldn't answer just now. Please try again, or book a call with our team: " + CALL); if (!inp.value) inp.value = q; })
       .finally(function () { clearTimeout(timer); busy = false; send.disabled = false; });
   }
   function show() {
     root.classList.add("on");
     if (!list.childNodes.length) {
-      add("assistant", "Hi, I'm Gershon.AI's assistant. Ask me about entering the U.S. market, our AI agents or our apps.");
+      add("assistant", "How can I help you?\n\nI'm an AI, and I'll be blunt: you'll get a straight answer, not a sales pitch.");
       var q = el("div", "q");
-      ["What does Gershon.AI do?", "Which agent should I start with?", "How do I get early access?"].forEach(function (s) { var b = el("button", "", s); b.type = "button"; b.onclick = function () { ask(s); inp.focus(); }; q.appendChild(b); });
+      ["Can we get U.S. customers without a U.S. office?", "We have 3 months to find U.S. buyers. Realistic?", "Is LinkedIn enough to sell in the U.S.?"].forEach(function (s) { var b = el("button", "", s); b.type = "button"; b.onclick = function () { ask(s); inp.focus(); }; q.appendChild(b); });
       list.appendChild(q);
     }
     inp.focus();

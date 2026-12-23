@@ -26,7 +26,7 @@ for sec, label in (("external-apps", "Apps for clients and prospects"), ("indepe
 arts = [f"- {a['title']} ({a['url']}): {a['summary']}" for a in json.load(open("articles/articles.json"))["articles"] if a.get("lang", "en") == "en" and not a["slug"].endswith("-fr")]
 
 K = f"""ABOUT
-Gershon.AI is the AI marketing agency for U.S. market entry, by Gershon Consulting (New York, established 2013). It helps international companies, mostly B2B, find U.S. buyers, promote their expertise on LinkedIn and turn conversations into sales meetings. Six AI agents do the volume; the Gershon team in New York sets the strategy, approves and is accountable. The complete AI agency is opening to a first group of companies: early access is by a 20-minute call, booked at https://www.gershonconsulting.com/calendar
+Gershon.AI is the AI marketing agency for U.S. market entry, by Gershon Consulting (New York, established 2013). It helps international companies, mostly B2B, find U.S. buyers, promote their expertise on LinkedIn and turn conversations into sales meetings. Six AI agents do the volume; the Gershon team in New York sets the strategy, approves and is accountable. The complete AI agency is opening to a first group of companies: early access is by a 20-minute call, booked at https://gershon.ai/calendar
 Pages: home https://gershon.ai/ - the agents https://gershon.ai/agents/ - all apps https://gershon.ai/apps/ - articles https://gershon.ai/articles/ - company site https://www.gershonconsulting.com
 Gershon MCP (https://gershon.ai/mcp/) is a free, read-only connector that lets Claude, ChatGPT, Cursor, VS Code or Gemini query public U.S. market data: ideal customer profile, market size, federal buyers, partners, best state, trade shows, investors and grants. No signup and no API key. Install steps are on that page.
 
@@ -41,13 +41,15 @@ ARTICLES
 src = open("_build/chat_worker.src.js").read()
 assert src.count('"__KNOWLEDGE__"') == 1
 open("_worker.js", "w").write(src.replace('"__KNOWLEDGE__"', json.dumps(K, ensure_ascii=False)))
-json.dump({"version": 1, "include": ["/api/*"], "exclude": []}, open("_routes.json", "w"))
+json.dump({"version": 1, "include": ["/api/*", "/calendar", "/calendar/"], "exclude": []}, open("_routes.json", "w"))
 
-TAG = '<script src="/assets/chat.js?v=1" defer></script>'
+TAG = '<script src="/assets/chat.js?v=2" defer></script>'
 pages = ["index.html"] + [f"{d}/index.html" for d in ("agents", "apps", "platforms", "mcp", "articles")] + sorted(glob.glob("articles/*/index.html"))
 n = 0
 for p in pages:
     s = open(p).read()
+    new = re.sub(r'/assets/chat\.js\?v=\d+', '/assets/chat.js?v=2', s)
+    if new != s: s = new; open(p, "w").write(s); n += 1
     if "/assets/chat.js" not in s:
         assert s.count("</body>") == 1, p
         s = s.replace("</body>", TAG + "</body>"); open(p, "w").write(s); n += 1
