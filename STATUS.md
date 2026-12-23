@@ -12,9 +12,10 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR): add the slugs to PAIRS in _build/import_wordpress.py, run it, then build_articles.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
-## AI chat (v1.0.1, 2026-12-23)
-- Widget assets/chat.js on every public page (not /internal). Endpoint /api/chat in _worker.js: Workers AI binding `AI`, llama-3.3-70b, answers only from site content, nothing stored.
-- ✅ LIVE 2026-12-23: binding `AI` added on Production, site published by dashboard zip (also put v1.5.6 and Articles v1.2 live). Live answers checked in EN and FR.
+## AI chat (v2.0.0, 2026-12-23): blunt advisor, then lead to sales
+- Flow Olivier set: "How can I help you?" > blunt, detailed, non-sales advice > asks for website + LinkedIn (once, after the first real question) > emails sales@gershonconsulting.com with the question and conversation > "I'm just an AI... speak with a human" + https://gershon.ai/calendar.
+- Widget assets/chat.js on every public page (not /internal). _worker.js: /api/chat (Workers AI binding `AI`, llama-3.3-70b), /api/lead, and /calendar (302 to www.gershonconsulting.com/calendar).
+- Email: Supabase project radar, function `ai-chat-lead` (source in _build/supabase/ai-chat-lead/, Resend key from the config table, fixed recipient, nothing stored, one email per company + profile per day).
 - Any publish route must include _worker.js and _routes.json, or the chat disappears.
 - Needs the Workers AI binding named `AI` on the Pages project (Settings > Bindings, Production). Without it GET /api/chat says ready:false and the button stays hidden.
 - After changing apps/, agents/ or articles/: `python3 _build/build_chat.py` (rebuilds _worker.js, never edit it by hand). Tests: `node --test _build/tests/chat.test.mjs`.
