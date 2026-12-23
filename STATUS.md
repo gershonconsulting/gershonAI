@@ -16,6 +16,7 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - Flow Olivier set: "How can I help you?" > blunt, detailed, non-sales advice > asks for website + LinkedIn (once, after the first real question) > emails sales@gershonconsulting.com with the question and conversation > "I'm just an AI... speak with a human" + https://gershon.ai/calendar.
 - Widget assets/chat.js on every public page (not /internal). _worker.js: /api/chat (Workers AI binding `AI`, llama-3.3-70b), /api/lead, and /calendar (302 to www.gershonconsulting.com/calendar).
 - Email: Supabase project radar, function `ai-chat-lead` (source in _build/supabase/ai-chat-lead/, Resend key from the config table, fixed recipient, nothing stored, one email per company + profile per day).
+- Any publish route must include _worker.js and _routes.json, or the chat disappears.
 - Needs the Workers AI binding named `AI` on the Pages project (Settings > Bindings, Production). Without it GET /api/chat says ready:false and the button stays hidden.
 - After changing apps/, agents/ or articles/: `python3 _build/build_chat.py` (rebuilds _worker.js, never edit it by hand). Tests: `node --test _build/tests/chat.test.mjs`.
 - Logo: master in _build/gershon-ai-logo-master.png, `_build/make_logo.py` makes the light, dark and icon files. Use gershon-ai-logo-dark.png on dark headers, never a CSS white filter.

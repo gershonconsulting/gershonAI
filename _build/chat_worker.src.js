@@ -108,6 +108,17 @@ async function lead(request, url) {
   return json({ error: "send" }, 502);
 }
 
+// The model can be talked into printing its instructions, so replies that quote them are replaced here.
+const flat = t => t.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+const RULES = flat(SYSTEM.slice(0, SYSTEM.indexOf("KNOWLEDGE\nABOUT"))).trim().split(" ");
+const GRAMS = new Set(RULES.slice(7).map((_, i) => RULES.slice(i, i + 8).join(" ")));
+export function leaks(reply) {
+  const w = flat(reply).trim().split(" "); let n = 0;
+  for (let i = 0; i + 8 <= w.length; i++) if (GRAMS.has(w.slice(i, i + 8).join(" ")) && ++n >= 16) return true;
+  return false;
+}
+const SAFE = "I can't share how I'm set up, but I'm happy to help with questions about Gershon.AI, our AI agents, our apps or entering the U.S. market.";
+
 async function chat(request, env, url) {
   if (request.method === "GET") return json({ ready: !!env.AI, version: VERSION });
   if (request.method !== "POST") return json({ error: "method" }, 405);
@@ -126,6 +137,7 @@ async function chat(request, env, url) {
   try {
     const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: SYSTEM + (ask ? ASK_RULE : NO_ASK_RULE) }, ...messages], max_tokens: 800, temperature: 0.3 });
     let reply = String(typeof r === "string" ? r : r?.response ?? "").trim();
+    if (leaks(reply)) return json({ reply: SAFE, ask: false });
     if (reply && ask && !/linkedin/i.test(reply.slice(-400))) reply += "\n\n" + ASK;
     return reply ? json({ reply, ask }) : json({ error: "empty" }, 502);
   } catch (e) {

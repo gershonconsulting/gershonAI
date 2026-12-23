@@ -85,7 +85,7 @@ def head(title, desc, url, extra="", lang="en", canonical=None):
 
 FOOT = f"""<section class="cta"><div><div><div class="eb" style="color:#ff5a3c">Your U.S. launch</div><h2>See what these apps can do for your U.S. pipeline.</h2></div>
 <div><a class="pill" href="https://www.gershonconsulting.com/calendar">Book a 20-minute call</a><p>With the Gershon team in New York.</p></div></div></section>
-<footer><a href="/">Gershon.AI</a> · by Gershon Consulting · Est. 2013 · New York · <a href="/articles/">Articles</a> v {VERSION}</footer><script src="/assets/chat.js?v=1" defer></script></body></html>"""
+<footer><a href="/">Gershon.AI</a> · by Gershon Consulting · Est. 2013 · New York · <a href="/articles/">Articles</a> v {VERSION}</footer><script src="/assets/chat.js?v=2" defer></script></body></html>"""
 
 
 def card(a):

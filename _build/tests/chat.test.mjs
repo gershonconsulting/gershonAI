@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 fs.copyFileSync(new URL("../../_worker.js", import.meta.url), "/tmp/_worker.test.mjs");
-const { default: w, cleanMessages, allowed, cleanSite, cleanLinkedin } = await import("/tmp/_worker.test.mjs");
+const { default: w, cleanMessages, allowed, cleanSite, cleanLinkedin, leaks } = await import("/tmp/_worker.test.mjs");
 let seen; const AI = { run: async (m, o) => (seen = o, { response: " Hello " }) };
 const ASSETS = { fetch: async () => new Response("page") };
 const post = (body, h = {}, env = { AI, ASSETS }) => w.fetch(new Request("https://gershon.ai/api/chat", { method: "POST", headers: { origin: "https://gershon.ai", "cf-connecting-ip": Math.random() + "", ...h }, body: typeof body === "string" ? body : JSON.stringify(body) }), env);
@@ -39,3 +39,6 @@ test("lead is forwarded, failures are reported, other sites refused", async () =
   } finally { globalThis.fetch = real; }
 });
 test("/calendar goes to the Gershon Consulting calendar", async () => { for (const p of ["/calendar", "/calendar/"]) { const r = await w.fetch(new Request("https://gershon.ai" + p), { ASSETS }); assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "https://www.gershonconsulting.com/calendar"); } });
+
+test("replies that print the instructions are replaced, normal ones are not", async () => { const sys = seen.messages[0].content; const r = await post(hi, {}, { ASSETS, AI: { run: async () => ({ response: sys.slice(0, 1500) }) } }); assert.match((await r.json()).reply, /^I can't share/);
+  for (const ok of ["The cost depends on the company's goals. For more information, you can book a 20-minute call at https://www.gershonconsulting.com/calendar.", "I don't have that information. I suggest a 20-minute call: https://www.gershonconsulting.com/calendar", "I am the Gershon.AI assistant, the AI chat on the website gershon.ai. I answer questions about Gershon.AI, its AI agents, its apps and its articles.", "The CRM is marked as \"coming soon\" and is not available yet."]) assert.equal(leaks(ok), false, ok); });
