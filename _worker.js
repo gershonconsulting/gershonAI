@@ -2,7 +2,7 @@
 // gershon.ai chat: POST /api/chat {messages:[{role,content}]} -> {reply}. GET /api/chat -> {ready}.
 // POST /api/lead {website,linkedin,messages,page} -> {ok}: emails sales@ through the Supabase function ai-chat-lead (project radar).
 // Cloudflare Workers AI (binding "AI"), same standard as icp.gershon.ai: no external API key. Nothing is stored here.
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 const LEAD_URL = "https://pkzeeqehwmtnqxdpdesl.supabase.co/functions/v1/ai-chat-lead";
 // The question that follows the first answer, in the visitor's language (English if unsure).
 const ASK = {
@@ -158,6 +158,8 @@ const flat = t => t.toLowerCase().replace(/[^a-z0-9]+/g, " ");
 const RULES = flat(RULEBOOK).trim().split(" ");
 const GRAMS = new Set(RULES.slice(7).map((_, i) => RULES.slice(i, i + 8).join(" ")));
 export function leaks(reply) {
+  // Section titles of the prompt never belong in an answer.
+  if (/(^|\n)\W*(KNOWLEDGE|ABOUT|YOUR JOB|THE AGENTS PAGE|THE APPS|EXAMPLES OF THE TONE)\W*(\n|$)/.test(reply)) return true;
   const w = flat(reply).trim().split(" "); let n = 0;
   for (let i = 0; i + 8 <= w.length; i++) if (GRAMS.has(w.slice(i, i + 8).join(" ")) && ++n >= 16) return true;
   return false;
