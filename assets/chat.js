@@ -99,12 +99,12 @@
   function ask(q) {
     q = q.trim(); if (!q || busy || takeLinks(q)) return;
     var sug = list.querySelector(".q"); if (sug) sug.remove();
-    busy = true; send.disabled = true; inp.value = ""; add("user", q); msgs.push({ role: "user", content: q }); log.push({ role: "user", content: q });
+    busy = true; send.disabled = true; inp.value = ""; var mine = add("user", q); msgs.push({ role: "user", content: q }); log.push({ role: "user", content: q });
     var wait = add("assistant", "Thinking…"); wait.classList.add("t");
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
     fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: msgs.slice(-9), asked: asked }), signal: ctl.signal })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); log.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); if (d.ask) { asked = true; showCard(); } })
+      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); log.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); if (d.ask) { asked = true; showCard(); } list.scrollTop = mine.offsetTop - list.offsetTop - 12; })
       .catch(function (e) { wait.remove(); msgs.pop(); log.pop(); add("assistant", ERR[e] || "I couldn't answer just now. Please try again, or book a call with our team: " + CALL); if (!inp.value) inp.value = q; })
       .finally(function () { clearTimeout(timer); busy = false; send.disabled = false; });
   }
