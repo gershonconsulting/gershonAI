@@ -43,12 +43,13 @@ assert src.count('"__KNOWLEDGE__"') == 1
 open("_worker.js", "w").write(src.replace('"__KNOWLEDGE__"', json.dumps(K, ensure_ascii=False)))
 json.dump({"version": 1, "include": ["/api/*"], "exclude": []}, open("_routes.json", "w"))
 
-TAG = '<script src="/assets/chat.js?v=1" defer></script>'
+TAG = '<script src="/assets/chat.js?v=2" defer></script>'
 pages = ["index.html"] + [f"{d}/index.html" for d in ("agents", "apps", "platforms", "mcp", "articles")] + sorted(glob.glob("articles/*/index.html"))
 n = 0
 for p in pages:
     s = open(p).read()
-    if "/assets/chat.js" not in s:
+    s = re.sub(r'<script src="/assets/chat\.js[^>]*></script>', "", s) if TAG not in s else s
+    if TAG not in s:
         assert s.count("</body>") == 1, p
         s = s.replace("</body>", TAG + "</body>"); open(p, "w").write(s); n += 1
 print("knowledge chars:", len(K), "| apps:", sum(a.startswith("- ") for a in apps), "| articles:", len(arts), "| pages updated:", n, "of", len(pages))

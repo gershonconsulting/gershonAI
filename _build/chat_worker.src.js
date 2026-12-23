@@ -1,7 +1,7 @@
 // GENERATED FILE when at /_worker.js. Edit _build/chat_worker.src.js, then run: python3 _build/build_chat.py
 // gershon.ai chat: POST /api/chat {messages:[{role,content}]} -> {reply}. GET /api/chat -> {ready}.
 // Cloudflare Workers AI (binding "AI"), same standard as icp.gershon.ai: no external API key. Conversations are not stored.
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const CALL = "https://www.gershonconsulting.com/calendar";
 const LIMITS = { turns: 10, chars: 600, body: 16000, perIp: 20, windowSec: 600, perDay: 1000 };
@@ -49,6 +49,17 @@ export function allowed(ip, now = Date.now()) {
   return true;
 }
 
+// The model can be talked into printing its instructions, so replies that quote them are replaced here.
+const flat = t => t.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+const RULES = flat(SYSTEM.slice(0, SYSTEM.indexOf("KNOWLEDGE\nABOUT"))).trim().split(" ");
+const GRAMS = new Set(RULES.slice(7).map((_, i) => RULES.slice(i, i + 8).join(" ")));
+export function leaks(reply) {
+  const w = flat(reply).trim().split(" "); let n = 0;
+  for (let i = 0; i + 8 <= w.length; i++) if (GRAMS.has(w.slice(i, i + 8).join(" ")) && ++n >= 16) return true;
+  return false;
+}
+const SAFE = "I can't share how I'm set up, but I'm happy to help with questions about Gershon.AI, our AI agents, our apps or entering the U.S. market.";
+
 async function chat(request, env, url) {
   if (request.method === "GET") return json({ ready: !!env.AI, version: VERSION });
   if (request.method !== "POST") return json({ error: "method" }, 405);
@@ -65,7 +76,7 @@ async function chat(request, env, url) {
   try {
     const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: SYSTEM }, ...messages], max_tokens: 400, temperature: 0.2 });
     const reply = String(typeof r === "string" ? r : r?.response ?? "").trim();
-    return reply ? json({ reply }) : json({ error: "empty" }, 502);
+    return reply ? json({ reply: leaks(reply) ? SAFE : reply }) : json({ error: "empty" }, 502);
   } catch (e) {
     console.error("chat", e?.message || e);
     return json({ error: "ai" }, 502);

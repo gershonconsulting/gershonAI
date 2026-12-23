@@ -12,8 +12,10 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR): add the slugs to PAIRS in _build/import_wordpress.py, run it, then build_articles.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
-## AI chat (v1.0.0, 2026-12-23)
+## AI chat (v1.0.1, 2026-12-23)
 - Widget assets/chat.js on every public page (not /internal). Endpoint /api/chat in _worker.js: Workers AI binding `AI`, llama-3.3-70b, answers only from site content, nothing stored.
+- ✅ LIVE 2026-12-23: binding `AI` added on Production, site published by dashboard zip (also put v1.5.6 and Articles v1.2 live). Live answers checked in EN and FR.
+- Any publish route must include _worker.js and _routes.json, or the chat disappears.
 - Needs the Workers AI binding named `AI` on the Pages project (Settings > Bindings, Production). Without it GET /api/chat says ready:false and the button stays hidden.
 - After changing apps/, agents/ or articles/: `python3 _build/build_chat.py` (rebuilds _worker.js, never edit it by hand). Tests: `node --test _build/tests/chat.test.mjs`.
 - Logo: master in _build/gershon-ai-logo-master.png, `_build/make_logo.py` makes the light, dark and icon files. Use gershon-ai-logo-dark.png on dark headers, never a CSS white filter.
@@ -28,7 +30,6 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - ✅ 2026-11-16 /apps page added (regrouped per Olivier 2026-11-16: 32 apps, 27 open, 5 coming soon; published to production). Desktop 1280 + mobile 390: no overflow, no JS errors. All 27 links checked with curl (200 or redirect to sign-in).
 
 ## ❌ Open
-- ❌ v1.5.6 and Articles v1.2 not live: needs a Pages zip upload (see Deploy route).
 - ❌ Link gershon.ai/articles (and each app's own article) from every app's menu/footer.
 - ✅ 2026-11-16 New home page published on Olivier's "publish the sample". /internal and /apps (and /platforms) now load /assets/gershon-ai-logo.png (v1.5.4).
 - ❌ Home hero uses a drawn skyline, not the gershonconsulting.com photos; the agents box is descriptive, not live data yet.

@@ -44,7 +44,7 @@
         var tail = (s.match(/[.,;:!?]+$/) || [""])[0], u = tail ? s.slice(0, -tail.length) : s, h = "";
         try { h = new URL(u).hostname; } catch (_) {}
         if (OK.test(h)) {
-          var a = el("a", "", u === CALL ? "Book a call" : u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); a.href = u; a.target = "_blank"; a.rel = "noopener";
+          var a = el("a", "", u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); a.href = u; a.target = "_blank"; a.rel = "noopener";
           e.append(a, tail); return;
         }
       }
