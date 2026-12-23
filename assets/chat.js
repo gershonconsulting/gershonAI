@@ -3,6 +3,14 @@
   "use strict";
   if (window.__gaiChat) return; window.__gaiChat = 1;
   var CALL = "https://gershon.ai/calendar", msgs = [], log = [], busy = false, asked = false, sent = false, card = null;
+  // Shown once the website and LinkedIn profile have gone to the team.
+  var lang = "en", DONE = {
+    en: "Thank you, our team now has your question, your website and your LinkedIn profile.\n\nI'm just an AI. For this type of request, I highly recommend that you speak with a human. Secure a meeting at ",
+    fr: "Merci, notre équipe a maintenant votre question, votre site web et votre profil LinkedIn.\n\nJe ne suis qu'une IA. Pour ce type de demande, je vous recommande vivement de parler à un humain. Réservez un rendez-vous sur ",
+    de: "Danke, unser Team hat jetzt Ihre Frage, Ihre Website und Ihr LinkedIn-Profil.\n\nIch bin nur eine KI. Bei dieser Art von Anfrage empfehle ich Ihnen dringend, mit einem Menschen zu sprechen. Sichern Sie sich einen Termin: ",
+    es: "Gracias, nuestro equipo ya tiene su pregunta, su sitio web y su perfil de LinkedIn.\n\nSolo soy una IA. Para este tipo de consulta, le recomiendo encarecidamente que hable con una persona. Reserve una reunión en ",
+    it: "Grazie, il nostro team ha ora la sua domanda, il suo sito web e il suo profilo LinkedIn.\n\nSono solo un'IA. Per questo tipo di richiesta le consiglio vivamente di parlare con una persona. Prenoti un incontro su "
+  };
   var css = "#gai,#gai *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter Tight',Helvetica,Arial,sans-serif;letter-spacing:normal}" +
     "#gai{position:fixed;right:24px;bottom:24px;z-index:9999}" +
     "#gai button{font:inherit;cursor:pointer;border:0}" +
@@ -78,7 +86,7 @@
         if (!d.ok) throw d.error;
         sent = true; card = null; c.f.remove();
         add("user", c.w.value.trim() + "\n" + c.k.value.trim());
-        add("assistant", "Thank you, our team now has your question, your website and your LinkedIn profile.\n\nI'm just an AI. For this type of request, I highly recommend that you speak with a human. Secure a meeting at " + CALL);
+        add("assistant", (DONE[lang] || DONE.en) + CALL);
       })
       .catch(function (e) {
         c.b.disabled = false; c.b.textContent = "Send";
@@ -104,7 +112,7 @@
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 45000);
     fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: msgs.slice(-9), asked: asked }), signal: ctl.signal })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); log.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); if (d.ask) { asked = true; showCard(); } list.scrollTop = mine.offsetTop - list.offsetTop - 12; })
+      .then(function (d) { if (!d.reply) throw d.error; wait.remove(); msgs.push({ role: "assistant", content: d.reply }); log.push({ role: "assistant", content: d.reply }); add("assistant", d.reply); if (d.ask) { asked = true; lang = d.lang; showCard(); } list.scrollTop = mine.offsetTop - list.offsetTop - 12; })
       .catch(function (e) { wait.remove(); msgs.pop(); log.pop(); add("assistant", ERR[e] || "I couldn't answer just now. Please try again, or book a call with our team: " + CALL); if (!inp.value) inp.value = q; })
       .finally(function () { clearTimeout(timer); busy = false; send.disabled = false; });
   }
