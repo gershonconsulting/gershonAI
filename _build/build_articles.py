@@ -203,7 +203,7 @@ def main():
         others = [same[(i + k) % len(same)] for k in (1, 2, 3)]
         d = os.path.join(OUT, a["slug"]); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w").write(weekly_page(a, others))
-    feed = {"version": VERSION, "url": f"{BASE}/articles/", "updated": "2026-12-23",
+    feed = {"version": VERSION, "url": f"{BASE}/articles/", "updated": max(["2026-12-23"] + [a["iso"] for a in WEEKLY]),
             "articles": [{"slug": a["slug"], "app": a["app"], "title": a["title"], "summary": a["dek"],
                           "url": f"{BASE}/articles/{a['slug']}/", "app_url": a["url"], "read_minutes": a["read"], **({"audio_url": BASE + a["audio"]} if a.get("audio") else {})} for a in ARTICLES] +
             [{"slug": a["slug"], "app": "U.S. market", "title": a["title"], "summary": a["dek"], "url": f"{BASE}/articles/{a['slug']}/",

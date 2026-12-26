@@ -1,7 +1,7 @@
-# gershonAI hub — STATUS (updated 2026-12-23)
+# gershonAI hub — STATUS (updated 2026-12-26)
 
 Static hub for gershon.ai. Cloudflare Pages project `gershon-ai` (direct zip upload, no Git link).
-Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/ + articles/ + assets/ + _worker.js + _routes.json uploaded in the Pages dashboard (see HANDOFF.txt).
+Deploy = automatic: anything merged to main goes live within about an hour (see Deploy route).
 
 ## Pages
 - `/` index.html — NEW home 2026-11-16: AI marketing agency teaser (gershonconsulting.com layout, Gershon.AI logo, 6 agents, early-access call)
@@ -9,7 +9,7 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - `/platforms/` platforms/index.html — the former hub v1.5 (moved from /)
 - `/internal` internal.html — team platforms v1.5.6
 - `/mcp` mcp/index.html — Gershon MCP connector
-- `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR): add the slugs to PAIRS in _build/import_wordpress.py, run it, then build_articles.py.
+- `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR) are copied automatically three times a day by .github/workflows/articles.yml when the two posts link to each other; otherwise add the slugs to PAIRS in _build/import_wordpress.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
 ## AI chat (v2.1.1, 2026-12-23): blunt advisor, then lead to sales
@@ -37,5 +37,5 @@ Deploy = zip of index.html + internal.html + agents/ + platforms/ + mcp/ + apps/
 - ❌ No DNS yet: crm.gershoncrm.com, ai.gershon.ai, roi.gershoncrm.com, e2.gershoncrm.com, mcp.gershon.ai (shown as Coming soon).
 - ❌ enricherpro.com / qrnetworking.com redirect to dead novita sandboxes; xpensepro.com redirects to a genspark space.
 
-## Deploy route (works, no human)
-zip index.html internal.html agents platforms mcp apps articles assets _worker.js _routes.json → push as gershon-ai-site.zip to branch deploy-zip → in dash.cloudflare.com Pages gershon-ai > Create deployment, fetch raw.githubusercontent.com/.../deploy-zip/gershon-ai-site.zip in page JS, inject into the .zip file input via DataTransfer → Save and deploy.
+## Deploy route (cloud, no human, no browser)
+Merge to main. gershonconsulting/social, .github/workflows/deploy-gershon-ai.yml, checks hourly and publishes main to Cloudflare Pages when it differs from the live version (the Cloudflare key is stored in that repository; Olivier's choice 2026-12-26). To publish at once: run that workflow by hand. New top-level page folders must be added to its file list.

@@ -1,7 +1,8 @@
 """Imports the weekly articles from gershonconsulting.com into _build/weekly_articles.json.
 Text is kept exactly as published; only layout attributes are dropped.
 Usage: python3 _build/import_wordpress.py   then   python3 _build/build_articles.py
-To add an article, add its EN and FR slugs to PAIRS.
+New articles are found automatically: two blog posts published after AUTO_AFTER that link to each other
+(one in English, one in French) are a pair. PAIRS lists the older ones, which do not all link to each other.
 """
 import html, json, os, re, urllib.request
 from html.parser import HTMLParser
@@ -18,6 +19,7 @@ PAIRS = [
     ("us-tariffs-european-smes-2026", "droits-de-douane-americains-pme-europeennes-2026"),
     ("us-market-european-companies-barometer-2026", "marche-americain-entreprises-europeennes-barometer-2026"),
 ]
+AUTO_AFTER = "2026-12-09T00:00:00"
 KEEP = {"p", "h2", "h3", "ul", "ol", "li", "strong", "em", "b", "i", "a", "blockquote", "br",
         "table", "thead", "tbody", "tr", "th", "td"}
 DROP = {"script", "style", "noscript", "svg", "button", "form", "iframe"}
@@ -72,10 +74,35 @@ def clean(s):
     return re.sub(r"<p>\s*</p>", "", "".join(c.out)).strip()
 
 
+def api(query):
+    req = urllib.request.Request(f"{SITE}/wp-json/wp/v2/posts?{query}", headers={"User-Agent": "Mozilla/5.0"})
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+def language(body):
+    words = re.findall(r"[a-zà-ÿ]+", text(body).lower())
+    fr = sum(w in {"le", "les", "des", "une", "est", "pour", "dans", "vous", "avec"} for w in words)
+    en = sum(w in {"the", "of", "and", "is", "for", "in", "you", "with", "to"} for w in words)
+    return "fr" if fr > en else "en"
+
+
+def find_pairs(posts):
+    """(EN slug, FR slug) for posts that link to each other, in the order given (newest first)."""
+    links = {p["slug"]: set(re.findall(r"gershonconsulting\.com/([a-z0-9-]+)/?[\"'#?]", p["content"]["rendered"])) for p in posts}
+    lang = {p["slug"]: language(p["content"]["rendered"]) for p in posts}
+    pairs = []
+    for a in links:
+        for b in links:
+            if lang[a] == "en" and lang[b] == "fr" and b in links[a] and a in links[b]:
+                pairs.append((a, b))
+    used = [s for pair in pairs for s in pair]
+    if len(used) != len(set(used)):
+        raise SystemExit(f"ambiguous article pairs: {pairs}")
+    return pairs
+
+
 def fetch(slug):
-    url = f"{SITE}/wp-json/wp/v2/posts?slug={slug}&_fields=slug,date,link,title,excerpt,content"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    posts = json.load(urllib.request.urlopen(req, timeout=60))
+    posts = api(f"slug={slug}&_fields=slug,date,link,title,excerpt,content")
     if len(posts) != 1:
         raise SystemExit(f"{slug}: expected 1 post, got {len(posts)}")
     return posts[0]
@@ -93,8 +120,10 @@ def article(slug, lang, pair):
 
 
 if __name__ == "__main__":
+    new = find_pairs(api(f"categories=1&after={AUTO_AFTER}&per_page=100&_fields=slug,content"))
+    LOCAL.update(s for pair in new for s in pair)
     items = []
-    for en, fr in PAIRS:
+    for en, fr in new + PAIRS:
         items += [article(en, "en", fr), article(fr, "fr", en)]
     json.dump(items, open(OUT, "w"), ensure_ascii=False, indent=1)
     print(f"imported {len(items)} pages")
