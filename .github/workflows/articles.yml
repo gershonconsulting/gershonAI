@@ -1,0 +1,57 @@
+# Keeps the weekly articles in step with gershonconsulting.com, without any computer or browser.
+# - three times a day: copy new article pairs (EN + FR) from the blog, rebuild the pages and the chat, commit
+# - pull request: check that the generated files are up to date and the chat tests pass
+# Publishing main to gershon.ai is done by gershonconsulting/social, .github/workflows/deploy-gershon-ai.yml
+# (that repository holds the Cloudflare key; choice made by Olivier 2026-12-26).
+name: Weekly articles
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 13,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: articles-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  articles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Copy new weekly articles from the blog
+        if: github.event_name != 'pull_request'
+        run: python3 _build/import_wordpress.py
+
+      - name: Rebuild the article pages and the chat
+        run: |
+          python3 _build/build_articles.py
+          python3 _build/build_chat.py
+
+      - name: Chat tests
+        run: node --test _build/tests/chat.test.mjs
+
+      - name: Generated files must be committed
+        if: github.event_name == 'pull_request'
+        run: git diff --exit-code --stat
+
+      - name: Save new articles in the repository
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add _build/weekly_articles.json articles _worker.js _routes.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Articles: sync from gershonconsulting.com"
+          git push

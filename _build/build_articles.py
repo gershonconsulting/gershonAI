@@ -77,7 +77,7 @@ def head(title, desc, url, extra="", lang="en", canonical=None):
     return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"/><link rel="canonical" href="{canonical or url}"/>
 <meta property="og:type" content="article"/><meta property="og:title" content="{e(title)}"/><meta property="og:description" content="{e(desc)}"/><meta property="og:url" content="{url}"/><meta property="og:site_name" content="Gershon.AI"/><meta name="twitter:card" content="summary"/>
-<link rel="icon" href="/assets/gershon-ai-logo.png"/>{FONTS}<style>{CSS}</style>{extra}</head><body>
+<link rel="icon" type="image/png" href="/assets/gershon-ai-icon.png"/>{FONTS}<style>{CSS}</style>{extra}</head><body>
 <header class="top"><div class="top-in"><a href="/"><img src="/assets/gershon-ai-logo.png" alt="Gershon.AI"/></a>
 <nav class="nav"><a href="/" class="hide">Home</a><a href="/agents/" class="hide">Agents</a><a href="/apps/">Apps</a><a href="/articles/" class="on">Articles</a></nav>
 <a class="pill" href="https://www.gershonconsulting.com/calendar">Book a call</a></div></header>"""
@@ -85,7 +85,7 @@ def head(title, desc, url, extra="", lang="en", canonical=None):
 
 FOOT = f"""<section class="cta"><div><div><div class="eb" style="color:#ff5a3c">Your U.S. launch</div><h2>See what these apps can do for your U.S. pipeline.</h2></div>
 <div><a class="pill" href="https://www.gershonconsulting.com/calendar">Book a 20-minute call</a><p>With the Gershon team in New York.</p></div></div></section>
-<footer><a href="/">Gershon.AI</a> · by Gershon Consulting · Est. 2013 · New York · <a href="/articles/">Articles</a> v {VERSION}</footer></body></html>"""
+<footer><a href="/">Gershon.AI</a> · by Gershon Consulting · Est. 2013 · New York · <a href="/articles/">Articles</a> v {VERSION}</footer><script src="/assets/chat.js?v=2" defer></script></body></html>"""
 
 
 def card(a):
