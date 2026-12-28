@@ -194,12 +194,21 @@ async function chat(request, env, url) {
   }
 }
 
+// GET /api/region -> {consent}: does this visitor's country need consent before ad pixels (EU/EEA and its territories, UK, Switzerland, or unknown)?
+// Read by assets/ads.js on every Gershon site. Nothing is stored and the country itself is not returned.
+const CONSENT = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH GG JE IM GI AX GP MQ GF RE YT MF XX T1".split(" "));
+export function region(request) {
+  const c = (request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "XX";
+  return new Response(JSON.stringify({ consent: CONSENT.has(c) }), { headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "private, max-age=3600" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") return chat(request, env, url);
     if (/^\/calendar\/?$/.test(url.pathname)) return Response.redirect(CALENDAR, 302);
     if (url.pathname === "/api/lead") return lead(request, url);
+    if (url.pathname === "/api/region") return region(request);
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   }

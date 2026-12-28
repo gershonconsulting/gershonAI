@@ -12,9 +12,12 @@ Deploy = automatic: anything merged to main goes live within about an hour (see 
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR) are copied automatically three times a day by .github/workflows/articles.yml when the two posts link to each other; otherwise add the slugs to PAIRS in _build/import_wordpress.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
-## OpenAI Ads pixel (2026-12-28)
-- Pixel NWQSWa7CybPMgHJZXf5xBg at the top of assets/chat.js, so it loads on every public page (not /internal). `debug:true` only writes to the browser console.
-- ❌ No consent banner on the site, and no conversion event (appointment_scheduled) sent yet.
+## Ads script for all Gershon sites (assets/ads.js, 2026-12-28)
+- One file, loaded by every Gershon site as `<script src="https://gershon.ai/assets/ads.js" async></script>` (here through assets/chat.js). A change here reaches every site.
+- OpenAI Ads pixel NWQSWa7CybPMgHJZXf5xBg. Outside Europe it loads at once; in the EU/EEA, UK, Switzerland or an unknown country only after "Accept" (GET /api/region in the worker, plus the visitor's time zone). Choice kept 180 days; "Cookie settings" link at the bottom of the page.
+- A click on a booking link (gershonconsulting.com/calendar, gershon.ai/calendar, calendar.app.google) sends `appointment_scheduled`, once per visit: clicks, not confirmed bookings.
+- Other trackers wait for the same choice when written `<script type="text/plain" data-consent src="...">`.
+- Do not add it to Linalysis, Radar or Gauge: their privacy pages rule out ad tracking.
 
 ## AI chat (v2.1.1, 2026-12-23): blunt advisor, then lead to sales
 - Flow Olivier set: "How can I help you?" > blunt, detailed, non-sales advice > asks for website + LinkedIn (once, after the first real question) > emails sales@gershonconsulting.com with the question and conversation > "I'm just an AI... speak with a human" + https://gershon.ai/calendar.

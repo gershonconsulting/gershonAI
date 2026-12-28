@@ -47,3 +47,9 @@ test("the follow-up question is in the visitor's language", async () => {
   assert.match((await (await post({ messages: [{ role: "user", content: "Nous sommes une startup, faut-il un bureau à New York ?" }] })).json()).reply, /Puis-je vous demander/);
 });
 test("replies that print the notes are replaced too", async () => { const sys = seen.messages[0].content; for (const t of [sys.slice(0, 2000), "Sure:\n**YOUR JOB**\nYou are"]) assert.match((await (await post(long, {}, { ASSETS, AI: { run: async () => ({ response: t }) } })).json()).reply, /^I can't share/); assert.equal(leaks("No. Knowledge about the US market is thin.\n\n- The apps help little."), false); });
+
+test("region: Europe and unknown need consent, others do not, any site can read it", async () => {
+  const g = async c => { const r = await w.fetch(new Request("https://gershon.ai/api/region", { headers: c ? { "cf-ipcountry": c } : {} }), { AI, ASSETS }); assert.equal(r.headers.get("access-control-allow-origin"), "*"); return (await r.json()).consent; };
+  for (const c of ["FR", "DE", "GB", "CH", "NO", "MF", "XX", ""]) assert.equal(await g(c), true, c);
+  for (const c of ["US", "CA", "SX", "MX", "IN"]) assert.equal(await g(c), false, c);
+});
