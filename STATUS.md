@@ -12,6 +12,10 @@ Deploy = automatic: anything merged to main goes live within about an hour (see 
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR) are copied automatically three times a day by .github/workflows/articles.yml when the two posts link to each other; otherwise add the slugs to PAIRS in _build/import_wordpress.py.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
+## OpenAI Ads pixel (2026-12-28)
+- Pixel NWQSWa7CybPMgHJZXf5xBg at the top of assets/chat.js, so it loads on every public page (not /internal). `debug:true` only writes to the browser console.
+- ❌ No consent banner on the site, and no conversion event (appointment_scheduled) sent yet.
+
 ## AI chat (v2.1.1, 2026-12-23): blunt advisor, then lead to sales
 - Flow Olivier set: "How can I help you?" > blunt, detailed, non-sales advice > asks for website + LinkedIn (once, after the first real question) > emails sales@gershonconsulting.com with the question and conversation > "I'm just an AI... speak with a human" + https://gershon.ai/calendar.
 - Widget assets/chat.js on every public page (not /internal). _worker.js: /api/chat (Workers AI binding `AI`, llama-3.3-70b), /api/lead, and /calendar (302 to www.gershonconsulting.com/calendar).

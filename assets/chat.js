@@ -1,3 +1,6 @@
+/* OpenAI Ads (ChatGPT Ads) pixel, added 2026-12-28. It sits here because this file loads on every public page, new articles included, and not on /internal. */
+!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f);}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"NWQSWa7CybPMgHJZXf5xBg",debug:true});
+
 /* Gershon.AI chat widget: blunt advice first (/api/chat), then website + LinkedIn, emailed to the Gershon team with the conversation (/api/lead). */
 (function () {
   "use strict";
