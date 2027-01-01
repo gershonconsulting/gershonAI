@@ -1,4 +1,4 @@
-# gershonAI hub — STATUS (updated 2026-12-26)
+# gershonAI hub — STATUS (updated 2027-01-01)
 
 Static hub for gershon.ai. Cloudflare Pages project `gershon-ai` (direct zip upload, no Git link).
 Deploy = automatic: anything merged to main goes live within about an hour (see Deploy route).
@@ -10,6 +10,7 @@ Deploy = automatic: anything merged to main goes live within about an hour (see 
 - `/internal` internal.html — team platforms v1.5.6
 - `/mcp` mcp/index.html — Gershon MCP connector
 - `/articles/` articles/ — v1.0 2026-11-18: 16 articles (why we built each app), index, articles.json feed. Source + generator in _build/ (edit _build/articles_content.py, run python3 _build/build_articles.py). Logo file /assets/gershon-ai-logo.png. _build/ is NOT part of the deploy zip. Weekly gershonconsulting.com articles (EN + FR) are copied automatically three times a day by .github/workflows/articles.yml when the two posts link to each other; otherwise add the slugs to PAIRS in _build/import_wordpress.py.
+- `/map` map/index.html — ✅ 2027-01-01 platform map: 15 client-campaign platforms on the Promote / Network / Engage lines, app icons, Chrome extension badges, importance, automatic data links. Hand-kept page, icons inline.
 - `/apps` apps/index.html — v1.0, all 32 apps in 3 families: External (12), Internal (11), Independent (9); search + filter. Generator: tiles are hand-kept in the page.
 
 ## Ads script for all Gershon sites (assets/ads.js, 2026-12-28)
