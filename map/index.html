@@ -30,7 +30,7 @@ h1{font-size:clamp(32px,4.6vw,52px)}header p{font-size:18px}
 #map text{fill:var(--ink);font-size:20px;font-weight:700}#map .s{font-size:15.5px;font-weight:400;fill:var(--soft)}
 .line{fill:none;stroke-width:15;stroke-linejoin:round;stroke-linecap:round}
 .st{cursor:pointer;outline:none}.st .ring{fill:var(--bg);stroke:transparent;stroke-width:3.5}.st:hover .ring,.st.on .ring,.st:focus-visible .ring{stroke:var(--ink)}
-.st.dim,.fade{opacity:.28}.st,.line{transition:opacity .2s}
+.st.dim>:not(.ring){opacity:.3}.st>*{transition:opacity .2s}
 .auto{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:3 7;stroke-linecap:round;animation:run 1s linear infinite}
 @keyframes run{to{stroke-dashoffset:-20}}
 .core{fill:none;stroke:var(--bg);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.train{fill:#fff;animation:go 9s linear infinite}@keyframes go{from{offset-distance:0}to{offset-distance:100%}}
