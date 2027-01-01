@@ -45,7 +45,7 @@ open("_worker.js", "w").write(src.replace('"__KNOWLEDGE__"', json.dumps(K, ensur
 json.dump({"version": 1, "include": ["/api/*", "/calendar", "/calendar/"], "exclude": []}, open("_routes.json", "w"))
 
 TAG = '<script src="/assets/chat.js?v=4" defer></script>'
-pages = ["index.html"] + [f"{d}/index.html" for d in ("agents", "apps", "platforms", "mcp", "articles")] + sorted(glob.glob("articles/*/index.html"))
+pages = ["index.html"] + [f"{d}/index.html" for d in ("agents", "apps", "platforms", "mcp", "map", "articles")] + sorted(glob.glob("articles/*/index.html"))
 n = 0
 for p in pages:
     s = open(p).read()
